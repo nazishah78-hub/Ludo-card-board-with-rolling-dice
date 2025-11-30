@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ludo Board with Rolling Dice</title>
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #111;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    color: white;
+  }
+
+  h1 { margin: 20px 0 10px; }
+
+  .game-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+  }
+
+  /* ===== LUDO BOARD ===== */
+  .ludo-board {
+    width: 600px;
+    height: 600px;
+    background: white;
+    display: grid;
+    grid-template-columns: repeat(15, 1fr);
+    grid-template-rows: repeat(15, 1fr);
+    border: 15px solid #333;
+    box-shadow: 0 0 40px rgba(0,0,0,0.8);
+    position: relative;
+  }
+
+  .red-zone    { background: #e74c3c; grid-area: 1 / 1 / 7 / 7; }
+  .blue-zone   { background: #3498db; grid-area: 1 / 9 / 7 / 16; }
+  .green-zone  { background: #2ecc71; grid-area: 9 / 9 / 16 / 16; }
+  .yellow-zone { background: #f1c40f; grid-area: 9 / 1 / 16 / 7; }
+
+  .center {
+    background: linear-gradient(135deg, #f39c12, #e67e22);
+    grid-area: 6 / 6 / 11 / 11;
+    display: grid;
+    place-items: center;
+    font-size: 100px;
+    color: white;
+  }
+
+  .pocket {
+    display: grid;
+    grid-template: repeat(2, 1fr) / repeat(2, 1fr);
+    gap: 12px;
+    padding: 20px;
+  }
+  .pawn {
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  }
+
+  .path { background: white; }
+  .start-red    { background: #e74c3c; }
+  .start-blue   { background: #3498db; }
+  .start-green  { background: #2ecc71; }
+  .start-yellow { background: #f1c40f; }
+  .star::before {
+    content: '★';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 34px;
+    color: #f39c12;
+  }
+
+  /* Colored home paths */
+  .home-red    { background: #e74c3c !important; }
+  .home-blue   { background: #3498db !important; }
+  .home-green  { background: #2ecc71 !important; }
+  .home-yellow { background: #f1c40f !important; }
+
+  /* ===== DICE AREA ===== */
+  .dice-container {
+    text-align: center;
+  }
+  #dice {
+    width: 120px;
+    height: 120px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+    display: grid;
+    grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+    padding: 15px;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  #dice:active { transform: scale(0.95); }
+
+  .dot {
+    width: 100%;
+    height: 100%;
+    background: #333;
+    border-radius: 50%;
+    margin: auto;
+  }
+
+  /* Dice face patterns (hidden by default, shown via JS) */
+  .face { grid-area: 1 / 1 / 4 / 4; display: none; }
+  .face.show { display: grid; }
+
+  .result {
+    margin-top: 20px;
+    font-size: 48px;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<div class="game-container">
+  <h1>Ludo Game with Rolling Dice</h1>
+
+  <!-- LUDO BOARD -->
+  <div class="ludo-board" id="board">
+    <!-- Home Pockets -->
+    <div class="red-zone    pocket" style="grid-area:2/2/6/6;"><div class="pawn"></div><div class="pawn"></div><div class="pawn"></div><div class="pawn"></div></div>
+    <div class="blue-zone   pocket" style="grid-area:2/10/6/14;"><div class="pawn"></div><div class="pawn"></div><div class="pawn"></div><div class="pawn"></div></div>
+    <div class="green-zone  pocket" style="grid-area:10/10/14/14;"><div class="pawn"></div><div class="pawn"></div><div class="pawn"></div><div class="pawn"></div></div>
+    <div class="yellow-zone pocket" style="grid-area:10/2/14/6;"><div class="pawn"></div><div class="pawn"></div><div class="pawn"></div><div class="pawn"></div></div>
+
+    <div class="center">★</div>
+  </div>
+
+  <!-- DICE -->
+  <div class="dice-container">
+    <h2>Click the Dice to Roll!</h2>
+    <div id="dice">
+      <!-- All 6 faces -->
+      <div class="face show" id="face1"><div class="dot" style="grid-area:2/2;"></div></div>
+      <div class="face" id="face2"><div class="dot" style="grid-area:1/1;"></div><div class="dot" style="grid-area:3/3;"></div></div>
+      <div class="face" id="face3"><div class="dot" style="grid-area:1/1;"></div><div class="dot" style="grid-area:2/2;"></div><div class="dot" style="grid-area:3/3;"></div></div>
+      <div class="face" id="face4"><div class="dot" style="grid-area:1/1;"></div><div class="dot" style="grid-area:1/3;"></div><div class="dot" style="grid-area:3/1;"></div><div class="dot" style="grid-area:3/3;"></div></div>
+      <div class="face" id="face5"><div class="dot" style="grid-area:1/1;"></div><div class="dot" style="grid-area:1/3;"></div><div class="dot" style="grid-area:2/2;"></div><div class="dot" style="grid-area:3/1;"></div><div class="dot" style="grid-area:3/3;"></div></div>
+      <div class="face" id="face6"><div class="dot" style="grid-area:1/1;"></div><div class="dot" style="grid-area:1/3;"></div><div class="dot" style="grid-area:2/1;"></div><div class="dot" style="grid-area:2/3;"></div><div class="dot" style="grid-area:3/1;"></div><div class="dot" style="grid-area:3/3;"></div></div>
+    </div>
+    <div class="result" id="result">Click to roll!</div>
+  </div>
+</div>
+
+<script>
+// Generate the full board path
+const board = document.getElementById('board');
+for (let row = 1; row <= 15; row++) {
+  for (let col = 1; col <= 15; col++) {
+    // Skip already defined big zones
+    if (
+      (row <= 6 && col <= 6) || (row <= 6 && col >= 9) ||
+      (row >= 9 && col >= 9) || (row >= 9 && col <= 6) ||
+      (row >= 6 && row <= 10 && col >= 6 && col <= 10)
+    ) continue;
+
+    const cell = document.createElement('div');
+    cell.className = 'path';
+    cell.style.gridArea = `${row}/${col}/${row+1}/${col+1}`;
+
+    // Colored home columns
+    if (row === 8 && col <= 6) cell.classList.add('home-yellow');
+    if (row === 8 && col >= 10) cell.classList.add('home-green');
+    if (col === 8 && row <= 6) cell.classList.add('home-red');
+    if (col === 8 && row >= 10) cell.classList.add('home-blue');
+
+    // Starting positions
+    if (row === 2 && col === 2) cell.classList.add('start-red');
+    if (row === 2 && col === 14) cell.classList.add('start-blue');
+    if (row === 14 && col === 14) cell.classList.add('start-green');
+    if (row === 14 && col === 2) cell.classList.add('start-yellow');
+
+    // Star (safe) positions
+    const stars = [[3,7],[7,3],[7,9],[9,7],[13,7],[7,13]];
+    if (stars.some(s => s[0] === row && s[1] === col)) {
+      cell.classList.add('star');
+      cell.style.position = 'relative';
+    }
+
+    board.appendChild(cell);
+  }
+}
+
+// Dice rolling logic
+const dice = document.getElementById('dice');
+const result = document.getElementById('result');
+const faces = document.querySelectorAll('.face');
+
+dice.addEventListener('click', () => {
+  const random = Math.floor(Math.random() * 6) + 1;
+
+  // Hide all faces
+  faces.forEach(f => f.classList.remove('show'));
+
+  // Show animation
+  dice.style.transform = 'rotate(720deg)';
+  setTimeout(() => {
+    dice.style.transform = 'rotate(0deg)';
+    document.getElementById(`face${random}`).classList.add('show');
+    result.textContent = `You rolled: ${random} ${random === 6 ? 'Extra turn!' : ''}`;
+  }, 600);
+});
+</script>
+
+</body>
+</html>
